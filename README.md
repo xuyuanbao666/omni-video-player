@@ -13,14 +13,16 @@ Flutter + Dart + media_kit 实现的跨平台播放器 MVP。无需登录、不�
 ## 功能
 - 多选本地视频、音频，或添加 HTTP(S) 网络媒体
 - 自适应布局（宽屏双栏、小屏上下排列）与深色主题
-- 播放/暂停、进度拖动、全屏（由 media_kit 默认控件提供）
+- 播放/暂停、进度拖动、全屏与控件锁定
 - 播放列表、跳转、移除、清空、快进/快退、倍速、循环、静音
 - 错误提示与加载反馈
 - URL 校验单元测试、GitHub Actions 检查和 Web 构建
 
-## 快速开始
+## 从源码运行
 
-**下载稳定版：** 在 [v0.4.1 发布页](https://github.com/xuyuanbao666/omni-video-player/releases/tag/v0.4.1) 选择平台安装包。Android 可下载 `OmniPlayer-Android-universal-test.apk`（测试签名）；发布页也提供 SHA-256 校验文件。
+[六平台构建记录](https://github.com/xuyuanbao666/omni-video-player/actions/runs/52451494000) · [Android 模拟器播放与转屏检查](https://github.com/xuyuanbao666/omni-video-player/actions/runs/52451494000/job/162264957563)
+
+本次构建验证了竖屏播放、横屏全屏、锁定与解锁、退出后恢复竖屏。普通检查使用测试签名，未执行正式证书签名或覆盖升级测试。
 
 安装 Flutter stable（建议 Flutter 3.38 或更新版本）、Python 3、对应平台 SDK。该源码包采用按需生成官方平台 runner 的方式，首次启动必须运行：
 
@@ -70,7 +72,7 @@ python scripts/bootstrap.py
 
 | 平台 | 产物 | 说明 |
 |---|---|---|
-| Android | 3 个 ABI 的 APK | 测试签名；不保证跨 CI 版本覆盖安装 |
+| Android | 通用 APK 和 3 个 ABI 分包 | 常规构建为测试签名，不保证跨版本覆盖安装 |
 | Windows | Setup.exe、portable.zip | x64 Inno Setup 安装包及便携版，未签名 |
 | macOS | DMG | CI 主机架构；未 notarize |
 | Linux | tar.gz | x64，需系统 libmpv、GTK 等运行库 |
