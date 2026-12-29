@@ -5,7 +5,8 @@
 - Separate portrait/window transport controls from the video; thin fullscreen gradient, black background, tap-to-hide and screen lock.
 - Compact seek row and quick playback actions, single orientation menu.
 - Preserve single-seek-on-release behavior and video widget identity.
-- Fixed release signing remains deferred; test-signed Android packages.
+- Add the Omni Android launcher icons and an optional, main-only Android signing and upgrade check.
+- Standard previews still use test certificates. Signed candidate runs never publish a preview.
 
 ## 0.4.1
 

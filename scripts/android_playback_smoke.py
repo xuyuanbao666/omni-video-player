@@ -14,6 +14,7 @@ PLAYING = ('暂停', 'Pause')
 PLAY = ('播放', 'Play')
 LOCK = ('锁定控件', 'Lock controls')
 UNLOCK = ('解除锁定', 'Unlock controls')
+ENTER_FULLSCREEN = ('全屏（手机横屏）', 'Fullscreen')
 EXIT_FULLSCREEN = ('退出全屏', 'Exit fullscreen')
 
 
@@ -136,6 +137,27 @@ def capture(filename, landscape):
         time.sleep(0.5)
 
 
+def rotate_through_player(filename, landscape):
+    # A slow emulator can turn an ADB tap into a tooltip long-press.
+    # Never force orientation via system settings or tap stale coordinates.
+    button = ENTER_FULLSCREEN if landscape else EXIT_FULLSCREEN
+    click(*button, clickable=True)
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        width, height = png_size(adb('exec-out', 'screencap', '-p'))
+        if (width > height) == landscape:
+            break
+        time.sleep(0.6)
+    else:
+        point = locate(button, seconds=6, optional=True, clickable=True)
+        if point is not None:
+            width, height = png_size(adb('exec-out', 'screencap', '-p'))
+            if (width > height) != landscape:
+                print(f'Retrying unchanged player control {button[1]} once', flush=True)
+                tap(point)
+    capture(filename, landscape)
+
+
 def verify_video_frame(path, landscape):
     # The synthetic clip is saturated. Sample its interior away from UI overlays.
     area = 'crop=iw/3:ih/3' if landscape else 'crop=iw/3:ih/8:iw/3:ih/5'
@@ -195,17 +217,15 @@ def main(fixture):
     capture('portrait-playing.png', landscape=False)
     verify_video_frame(OUTPUT / 'portrait-playing.png', landscape=False)
 
-    click('全屏（手机横屏）', 'Fullscreen')
-    capture('landscape-playing.png', landscape=True)
+    rotate_through_player('landscape-playing.png', landscape=True)
     verify_video_frame(OUTPUT / 'landscape-playing.png', landscape=True)
     click(*LOCK, seconds=45)
     locate(UNLOCK, seconds=25)
     capture('landscape-locked.png', landscape=True)
     click(*UNLOCK, seconds=25)
-    click(*EXIT_FULLSCREEN, seconds=25)
+    rotate_through_player('portrait-restored.png', landscape=False)
     locate(PLAYING, seconds=35)
     locate(('打开文件', 'Open files'), seconds=35)
-    capture('portrait-restored.png', landscape=False)
     verify_video_frame(OUTPUT / 'portrait-restored.png', landscape=False)
     print('Local playback, landscape, lock/unlock and portrait restore passed.', flush=True)
 

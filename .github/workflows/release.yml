@@ -6,6 +6,12 @@ on:
       - '**/*.md'
       - '.github/workflows/**'
   workflow_dispatch:
+    inputs:
+      sign_android:
+        description: 'Main only. Produce signed Android candidates instead of publishing a test preview'
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -27,6 +33,13 @@ jobs:
       - run: python3 scripts/bootstrap.py --platform web
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      - name: Check signing scripts without accessing credentials
+        run: |
+          bash -n scripts/android_release_sign.sh
+          bash -n scripts/android_upgrade_smoke.sh
+          python3 -m py_compile scripts/setup_android_signing.py
+          if env -i PATH="$PATH" bash scripts/android_release_sign.sh 2> signing-error.txt; then exit 1; fi
+          grep -q OMNI_ANDROID_KEYSTORE_B64 signing-error.txt
 
   build:
     needs: verify
@@ -213,9 +226,71 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  signed_android:
+    name: Sign Android candidates and verify upgrade
+    needs: android_playback
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sign_android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: omni-android
+          path: dist
+      - name: Apply pinned signing identity to all four APKs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMNI_ANDROID_KEYSTORE_B64: ${{ secrets.OMNI_ANDROID_KEYSTORE_B64 }}
+          OMNI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.OMNI_ANDROID_KEYSTORE_PASSWORD }}
+          OMNI_ANDROID_CERT_SHA256: ${{ secrets.OMNI_ANDROID_CERT_SHA256 }}
+        run: bash scripts/android_release_sign.sh
+      - name: Enable Android emulator KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check signed in-place upgrade and launch
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swangle -feature -Vulkan -memory 2048 -cores 2 -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash scripts/android_upgrade_smoke.sh dist/OmniPlayer-Android-universal-release.apk upgrade-fixture/previous.apk
+      - name: Verify candidate set
+        working-directory: dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          for abi in arm64-v8a armeabi-v7a x86_64 universal; do
+            test -s "OmniPlayer-Android-$abi-release.apk"
+          done
+          sha256sum OmniPlayer-Android-*-release.apk ANDROID-CERT-SHA256.txt > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-android-candidates
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/OmniPlayer-Android-*-release.apk
+            dist/ANDROID-CERT-SHA256.txt
+            dist/SHA256SUMS.txt
+
   publish:
     needs: android_playback
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.sign_android
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:
