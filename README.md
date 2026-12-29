@@ -2,6 +2,14 @@
 
 Flutter + Dart + media_kit 实现的跨平台播放器 MVP。无需登录、不上传本地媒体、无内置遥测。网络视频仅由播放引擎向所选媒体地址发出请求。
 
+**[v0.4.1 下载与平台区别](https://github.com/xuyuanbao666/omni-video-player/releases/tag/v0.4.1)** · [v0.5.0 界面与播放检查](https://github.com/xuyuanbao666/omni-video-player/pull/6)
+
+| 平台 | v0.4.1 下载与安装 |
+| --- | --- |
+| Android | 一般选 `OmniPlayer-Android-universal-test.apk`。这是测试签名，证书不同时无法直接覆盖安装。卸载前请备份数据 |
+| iOS | 未签名的 Runner.app 压缩包，无法直接装到真机，未提供签名 IPA |
+| 电脑与 Web | 在发布页选择对应平台，下载后用同页的 SHA-256 文件核对 |
+
 ## 功能
 - 多选本地视频、音频，或添加 HTTP(S) 网络媒体
 - 自适应布局（宽屏双栏、小屏上下排列）与深色主题
@@ -55,7 +63,7 @@ python scripts/bootstrap.py
 
 [Actions](https://github.com/xuyuanbao666/omni-video-player/actions) · [Releases](https://github.com/xuyuanbao666/omni-video-player/releases)
 
-推送 feature/** 分支的代码变更时，或在 Actions 手动执行 Six-platform build and release 时，先运行静态分析和单元测试，再执行六平台构建。开发分支仅上传构建产物；合并 main、推送版本标签、仅修改文档或工作流不会自动重复打包。PR 仍运行 Flutter checks。若修改打包配置，或直接修改 main，应手动运行六平台验证。正式发行使用独立的校验发布工作流，复用已通过验证且与合并代码一致的产物；在 main 手动运行六平台工作流可生成唯一预览版，提供 SHA256SUMS.txt，不覆盖正式版。固定使用 Flutter 3.38.9；更新 SDK 后需重新验证。
+推送 feature/** 分支的代码变更时，或在 Actions 手动执行 Six-platform build and release 时，先运行静态分析和单元测试，再执行六平台构建。开发分支仅上传构建产物；合并 main、推送版本标签、仅修改文档或工作流不会自动重复打包。PR 仍运行 Flutter checks。若修改打包配置，或直接修改 main，应手动运行六平台验证。正式发行使用独立的校验发布工作流，复用已通过验证且与合并代码一致的产物；在 main 手动运行六平台工作流且未选择固定签名时可生成唯一预览版，提供 SHA256SUMS.txt，不覆盖正式版。固定使用 Flutter 3.38.9；更新 SDK 后需重新验证。
 
 | 平台 | 产物 | 说明 |
 |---|---|---|
@@ -112,4 +120,24 @@ python scripts/bootstrap.py
 - 保留 v0.4.1 已验证的松手跳转、独立滑块状态与稳定视频纹理，用户反馈闪屏已修复。Android 真机跨型号与实际播放仍需验证。
 - Android 播放检查在独立的 Android 14 模拟器任务上运行，使用构建任务上传的通用 APK。通过系统文件选择器打开合成测试视频，检查竖屏播放、横屏全屏、锁定与解锁以及退出全屏后恢复竖屏。截图和失败诊断见 Actions 的 `android-ui-smoke` 归档。
 - Android 模拟器启用硬件加速时，使用 MediaCodec 直接输出到视频 Surface，绕过模拟器的 EGL 黑屏问题。此路径上的播放器内截图、字幕合成和缩略图生成受播放引擎限制。[media_kit 上游问题](https://github.com/media-kit/media-kit/issues/1343)
-- 固定签名由 [独立的签名升级 PR](https://github.com/xuyuanbao666/omni-video-player/pull/5) 跟踪。此分支 Android APK 使用测试签名，旧版签名不同时，升级前需先备份应用数据。
+
+## Android 固定签名候选包
+
+开发分支、PR 和常规测试使用测试签名。固定签名只在 `main` 手动运行 **Six-platform build and release** 且勾选 `sign_android` 时启用。签名模式在六平台构建及 Android 播放检查通过后，生成独立的 `signed-android-candidates`，不发布预览版、不更新 Releases。未勾选时，在 main 手动运行沿用原有的测试预览发布流程。
+
+### 首次配置
+
+仓库所有者在可信电脑上准备 Python 3.9+、JDK 和已登录的 GitHub CLI。先确认是否已有发布私钥。已有证书要沿用原密钥，切勿为覆盖更新另建密钥。首次设定时，使用仓库外的私有路径，确认指纹并将密钥和密码分别备份。
+
+```sh
+python scripts/setup_android_signing.py --keystore "$HOME/omni-release.p12"
+```
+
+脚本使用本机交互输入，经 `gh` 设置 `OMNI_ANDROID_KEYSTORE_B64`、`OMNI_ANDROID_KEYSTORE_PASSWORD` 和 `OMNI_ANDROID_CERT_SHA256`。已有配置会阻止覆盖。上传中断时用原密钥补齐缺项，不要把密钥或密码发到聊天、日志、工单或仓库中。
+
+### 签名与升级检查
+
+- 缺少配置、指纹不匹配或四种 APK 不完整时，签名任务失败，不会用测试签名代替。候选包附证书指纹及 SHA-256 校验文件。
+- 首次迁移只用校验过原始 SHA-256 的 v0.4.1 通用 APK 重新签名作为内部测试样本。此测试无法证明旧公开版能原地更新。后续版本使用上一个正式发布的同证书通用包。
+- 通用版构建号从 5007 开始递增。升级测试用 `adb install -r`，验证版本号增长、首次安装时间不变以及升级后能启动。不同 ABI 分包的版本号可能有偏移，升级时请保持包型一致。
+- 在所有者配置证书并通过签名、升级和真机检查前，公开下载仍以 v0.4.1 的说明为准。
