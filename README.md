@@ -11,6 +11,9 @@ Flutter + Dart + media_kit 实现的跨平台播放器 MVP。无需登录、不�
 - URL 校验单元测试、GitHub Actions 检查和 Web 构建
 
 ## 快速开始
+
+**下载稳定版：** 在 [v0.4.1 发布页](https://github.com/xuyuanbao666/omni-video-player/releases/tag/v0.4.1) 选择平台安装包。Android 可下载 `OmniPlayer-Android-universal-test.apk`（测试签名）；发布页也提供 SHA-256 校验文件。
+
 安装 Flutter stable（建议 Flutter 3.38 或更新版本）、Python 3、对应平台 SDK。该源码包采用按需生成官方平台 runner 的方式，首次启动必须运行：
 
 ```sh
@@ -32,7 +35,7 @@ Linux 需安装 Flutter 桌面构建依赖以及 libmpv（Ubuntu 示例：`sudo 
 | Web | `flutter build web --release` |
 
 ## 格式与限制
-原生平台使用 media_kit 的原生播放引擎，支持能力取决于所带解码器；Web 受浏览器编码、CORS、混合内容和流媒体协议限制。HTTPS 页面不能保证播放 HTTP 视频。网页本地文件依赖浏览器 Blob URL，刷新后需重新选择。原生 iOS/macOS 默认限制不安全 HTTP；推荐使用 HTTPS 而不是关闭系统保护。DRM、受保护商业视频、投屏以及下载功能尚未实现。画中画目前仅实现 Android 系统级入口，其他平台不保证支持。v0.1.0 六平台 CI 构建已通过；新版以实际 CI 与真机测试为准。
+原生平台使用 media_kit 的原生播放引擎，支持能力取决于所带解码器；Web 受浏览器编码、CORS、混合内容和流媒体协议限制。HTTPS 页面不能保证播放 HTTP 视频。网页本地文件依赖浏览器 Blob URL，刷新后需重新选择。原生 iOS/macOS 默认限制不安全 HTTP；推荐使用 HTTPS 而不是关闭系统保护。DRM、受保护商业视频、投屏以及下载功能尚未实现。画中画目前仅实现 Android 系统级入口，其他平台不保证支持。v0.4.1 已发布六平台构建产物；CI 构建通过不代表已完成各平台真机验证。
 
 ## 目录
 - `lib/main.dart`：应用、播放器与播放列表 UI
