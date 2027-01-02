@@ -46,4 +46,10 @@ Use `python scripts/bootstrap.py --platform windows` to generate just the Window
 
 [Source](lib/main.dart) · [Tests](test/) · [Change log](CHANGELOG.md) · [Six-platform run](https://github.com/xuyuanbao666/omni-video-player/actions/runs/52451494000) · [Playback changes](https://github.com/xuyuanbao666/omni-video-player/pull/6)
 
-Emulator checks do not establish playback on every physical Android device. Internal signed candidates and public test builds are separate. Review the [main guide](README.md) for signing and packaging limits. A project license has not been declared.
+Emulator checks do not establish playback on every physical Android device. Internal signed candidates and public test builds are separate. Review the [main guide](README.md) for signing and packaging limits.
+
+## License
+
+The original Dart player code, platform setup scripts and tests are licensed under the [MIT License](LICENSE).
+
+Media, subtitles, libraries and codecs have separate rights and licenses. Check the [dependency list](pubspec.yaml) and native media components in the actual build for your target platform.

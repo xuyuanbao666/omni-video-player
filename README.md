@@ -137,4 +137,8 @@ python scripts/setup_android_signing.py --keystore "$HOME/omni-release.p12"
 
 </details>
 
-本仓库尚未单独声明项目许可证。再分发前请核查第三方库与编解码器的许可要求。
+## 许可范围
+
+Omni Player 的原创 Dart 播放器代码、平台配置脚本和测试采用 [MIT 许可证](LICENSE)。
+
+媒体文件、字幕、第三方库与编解码器各有独立权利和许可。分发应用前，请按目标平台和实际构建核对 [依赖清单](pubspec.yaml) 及其中使用的原生媒体组件。
