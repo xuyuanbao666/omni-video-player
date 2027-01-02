@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 252" width="1080" height="252" role="img" aria-labelledby="title desc">
+  <title id="title">Omni Player · Screen and timeline</title>
+    <desc id="desc">A schematic of desktop and mobile playback, with separate seek controls.</desc>
+  <defs>
+    <linearGradient id="base" x2="100%" y2="0">
+    <stop stop-color="#101a2c"/>
+    <stop offset="1" stop-color="#203654"/>
+    </linearGradient>
+    <clipPath id="frame">
+    <rect width="1080" height="252" rx="18"/>
+    </clipPath>
+    <linearGradient id="sky" x2="0" y2="100%">
+    <stop stop-color="#617cb9"/>
+    <stop offset="1" stop-color="#f6bc9d"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1080" height="252" fill="url(#base)"/>
+    <text x="47" y="49" fill="#b2d0ff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" letter-spacing="3">OMNI PLAYER    /    MEDIA_KIT</text>
+    <text x="44" y="114" fill="#f8f8fb" font-family="Arial,Helvetica,sans-serif" font-size="47" font-weight="700" text-anchor="start" letter-spacing="0">Video playback</text>
+    <text x="46" y="159" fill="#ccd8e7" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="400" text-anchor="start" letter-spacing="0">Video, subtitles and a separate timeline.</text>
+    <rect x="562" y="20" width="401" height="205" rx="16" fill="#101823" stroke="#89a6c9" stroke-width="2" opacity="1"/>
+    <rect x="578" y="34" width="369" height="144" rx="8" fill="url(#sky)" stroke="none" stroke-width="1" opacity="1"/>
+    <circle cx="846" cy="80" r="27" fill="#ffe6bc" stroke="none" stroke-width="1" opacity="1"/>
+    <path d="M578 131L647 77 674 102 702 91 809 166 878 121 947 142V178H578Z" fill="#5f778f" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M578 146L650 116 747 153 883 109 947 146V178H578Z" fill="#314e6e" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <circle cx="763" cy="103" r="29" fill="#0b1628" stroke="none" stroke-width="1" opacity="0.82"/>
+    <path d="M755 88l21 15-21 15Z" fill="#ffffff" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M589 201L930 201" fill="none" stroke="#48556e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M589 201L775 201" fill="none" stroke="#86dcf0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <circle cx="775" cy="201" r="7" fill="#eaf9ff" stroke="none" stroke-width="1" opacity="1"/>
+    <rect x="887" y="62" width="128" height="173" rx="15" fill="#14263b" stroke="#93a8c6" stroke-width="2" opacity="1"/>
+    <rect x="895" y="82" width="112" height="63" rx="4" fill="url(#sky)" stroke="none" stroke-width="1" opacity="1"/>
+    <circle cx="977" cy="102" r="12" fill="#ffe6bc" stroke="none" stroke-width="1" opacity="1"/>
+    <path d="M895 134l30-25 28 20 29-12 25 14v14H895Z" fill="#365372" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M900 163L1001 163" fill="none" stroke="#536887" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M900 163L959 163" fill="none" stroke="#86dcf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <circle cx="959" cy="163" r="4" fill="white" stroke="none" stroke-width="1" opacity="1"/>
+    <path d="M946 182l17 12-17 12Z" fill="#bedfff" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M921 187L921 201" fill="none" stroke="#bedfff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+    <path d="M983 187L983 201" fill="none" stroke="#bedfff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+  </g>
+</svg>
